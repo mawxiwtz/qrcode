@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "qrcode",
+  "version": "0.1.0",
+  "description": "Generate QR Code Model 2 and rMQR images from text with a bundled Python script.",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": false,
+      "interface": {
+        "displayName": "QR Code",
+        "shortDescription": "Create QR codes from text",
+        "longDescription": "Generate PNG QR codes from text and URLs in ChatGPT using the bundled script in a Python 3.10+ execution environment. QR Code Model 2 and rMQR, SVG output, and text output are supported.",
+        "category": "Productivity",
+        "logo": "./assets/icon.svg",
+        "composerIcon": "./assets/icon.svg",
+        "defaultPrompt": "「https://example.com/」をQRコードにして"
+      }
+    }
+  }
+}

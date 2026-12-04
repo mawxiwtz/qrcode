@@ -1,0 +1,65 @@
+{
+  "name": "@moonglow/qrcode",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "A TypeScript package for generating QR Code",
+  "keywords": [
+    "qrcode"
+  ],
+  "repository": "mawxiwtz/qrcode",
+  "main": "./dist/esm/core.js",
+  "types": "./dist/esm/core.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/esm/core.d.ts",
+      "default": "./dist/esm/core.js"
+    },
+    "./core": {
+      "types": "./dist/esm/core.d.ts",
+      "default": "./dist/esm/core.js"
+    },
+    "./render/text": {
+      "types": "./dist/esm/render/text.d.ts",
+      "default": "./dist/esm/render/text.js"
+    },
+    "./render/png": {
+      "types": "./dist/esm/render/png.d.ts",
+      "default": "./dist/esm/render/png.js"
+    },
+    "./render/svg": {
+      "types": "./dist/esm/render/svg.d.ts",
+      "default": "./dist/esm/render/svg.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README.ja.md",
+    "bin"
+  ],
+  "scripts": {
+    "build": "node scripts/clean-dist.mjs && tsc -p tsconfig.json && rollup -c",
+    "test": "npm run build && node --test",
+    "prepack": "npm run build",
+    "qrcode": "node ./bin/qrcode.js",
+    "build:plugin": "python3 -B scripts/build-plugin.py"
+  },
+  "devDependencies": {
+    "@rollup/plugin-terser": "^1.1.0",
+    "rollup": "^4.70.0",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "qrcode": "./bin/qrcode.js"
+  },
+  "imports": {
+    "#png-encoding": "./dist/esm/render/png-encoding.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
