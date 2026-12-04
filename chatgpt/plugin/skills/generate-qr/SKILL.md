@@ -10,7 +10,7 @@ When the execution tool takes Python code, run the CLI with `subprocess.run([sys
 For example, from this skill directory run:
 
 ```sh
-printf '%s' 'こんにちは' | python3 -B scripts/qrcode.py -f png -o qr.png
+printf '%s' 'https://example.com/' | python3 -B scripts/qrcode.py -f png -o qr.png
 ```
 
 On Windows, use `py -3 -B` if that is the available Python launcher.

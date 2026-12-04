@@ -51,9 +51,13 @@ After building, serve the following HTML file and the contents of `dist/esm/` ov
     import { encode } from './dist/esm/core.js';
     import { renderSvg } from './dist/esm/render/svg.js';
 
-    const symbol = encode({ kind: 'text', value: 'https://example.com/' }, { symbology: 'qr-model2' });
+    const symbol = encode(
+        { kind: 'text', value: 'https://example.com/' },
+        { symbology: 'qr-model2' },
+    );
     const svg = renderSvg(symbol, { width: 240 });
-    document.getElementById('qr-svg').src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    document.getElementById('qr-svg').src =
+        'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 </script>
 ```
 
@@ -61,9 +65,12 @@ After building, serve the following HTML file and the contents of `dist/esm/` ov
 
 ```html
 <img id="qr-png" alt="QR code for https://example.com/" />
-<script src="https://cdn.jsdelivr.net/npm/@moonglow/qrcode@0.1.0/dist/umd/qrcode.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@moonglow/qrcode@0.1.1/dist/umd/qrcode.umd.min.js"></script>
 <script>
-    const symbol = QRCode.encode({ kind: 'text', value: 'https://example.com/' }, { symbology: 'qr-model2' });
+    const symbol = QRCode.encode(
+        { kind: 'text', value: 'https://example.com/' },
+        { symbology: 'qr-model2' },
+    );
     const png = QRCode.renderPng(symbol);
     const image = document.getElementById('qr-png');
     const url = URL.createObjectURL(new Blob([png], { type: 'image/png' }));
@@ -85,25 +92,25 @@ npm run --silent qrcode -- --help
 
 If you omit the text argument, the CLI reads UTF-8 text from standard input until EOF. It preserves whitespace, including trailing newlines.
 
-| Option                             | Applies to  | Description                                                                                                                                         |
-| ---------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `-o`, `--output <file>`            | All formats | Write to the specified file or to standard output if omitted. Existing files are overwritten. Text and SVG use UTF-8. PNG is binary.                |
-| `-f`, `--format <format>`          | All formats | Choose `text` (default), `png`, or `svg`. This option determines the format regardless of the output file extension.                                |
-| `-s`, `--symbology <name>`         | All formats | Choose `qr-model2` (default) or `rmqr`.                                                                                                             |
-| `--version <size>`                 | All formats | Use `1`–`40` for Model 2 or a size name such as `R13x77` for rMQR.                                                                                  |
-| `-e`, `--error-correction <level>` | All formats | Error correction level. The default is `M`. Model 2 supports `L`, `M`, `Q`, and `H`. rMQR supports `M` and `H`.                                     |
-| `-i`, `--invert`                   | All formats | Swap light and dark modules, including the quiet zone. For images, colors are applied to the inverted values.                                       |
-| `-N`, `--no-quiet-zone`            | All formats | Omit the quiet zone. Image sizing uses the dimensions of the symbol itself.                                                                         |
+| Option                             | Applies to  | Description                                                                                                                                            |
+| ---------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `-o`, `--output <file>`            | All formats | Write to the specified file or to standard output if omitted. Existing files are overwritten. Text and SVG use UTF-8. PNG is binary.                   |
+| `-f`, `--format <format>`          | All formats | Choose `text` (default), `png`, or `svg`. This option determines the format regardless of the output file extension.                                   |
+| `-s`, `--symbology <name>`         | All formats | Choose `qr-model2` (default) or `rmqr`.                                                                                                                |
+| `--version <size>`                 | All formats | Use `1`–`40` for Model 2 or a size name such as `R13x77` for rMQR.                                                                                     |
+| `-e`, `--error-correction <level>` | All formats | Error correction level. The default is `M`. Model 2 supports `L`, `M`, `Q`, and `H`. rMQR supports `M` and `H`.                                        |
+| `-i`, `--invert`                   | All formats | Swap light and dark modules, including the quiet zone. For images, colors are applied to the inverted values.                                          |
+| `-N`, `--no-quiet-zone`            | All formats | Omit the quiet zone. Image sizing uses the dimensions of the symbol itself.                                                                            |
 | `-v`                               | Text        | Write the symbology, standard, version or symbol size, error correction level, width, height, and UTF-8 input byte count in English to standard error. |
-| `--zero <string>`                  | Text        | String for light modules. The default is two ASCII spaces.                                                                                          |
-| `--one <string>`                   | Text        | String for dark modules. The default is `@@`.                                                                                                       |
-| `-W`, `--width <px>`               | PNG and SVG | Image width in pixels.                                                                                                                              |
-| `-H`, `--height <px>`              | PNG and SVG | Image height in pixels.                                                                                                                             |
-| `-C`, `--compression-level <0-9>`  | PNG         | Compression is automatic by default. Use `0` for uncompressed output or `1`–`9` to specify a compression level.                                     |
-| `-t`, `--transparent`              | PNG and SVG | Make modules with value `0` fully transparent. If you also pass `--zero-color`, specify a fully transparent color.                                  |
-| `--zero-color <color>`             | PNG and SVG | Color for modules with value `0`. The default is white.                                                                                             |
-| `--one-color <color>`              | PNG and SVG | Color for modules with value `1`. The default is black.                                                                                             |
-| `-h`, `--help`                     | All formats | Show help.                                                                                                                                          |
+| `--zero <string>`                  | Text        | String for light modules. The default is two ASCII spaces.                                                                                             |
+| `--one <string>`                   | Text        | String for dark modules. The default is `@@`.                                                                                                          |
+| `-W`, `--width <px>`               | PNG and SVG | Image width in pixels.                                                                                                                                 |
+| `-H`, `--height <px>`              | PNG and SVG | Image height in pixels.                                                                                                                                |
+| `-C`, `--compression-level <0-9>`  | PNG         | Compression is automatic by default. Use `0` for uncompressed output or `1`–`9` to specify a compression level.                                        |
+| `-t`, `--transparent`              | PNG and SVG | Make modules with value `0` fully transparent. If you also pass `--zero-color`, specify a fully transparent color.                                     |
+| `--zero-color <color>`             | PNG and SVG | Color for modules with value `0`. The default is white.                                                                                                |
+| `--one-color <color>`              | PNG and SVG | Color for modules with value `1`. The default is black.                                                                                                |
+| `-h`, `--help`                     | All formats | Show help.                                                                                                                                             |
 
 When redirecting standard output, use `--silent` to suppress npm's script banner. If the package is installed locally, you can also run `npx qrcode -- "https://example.com/"`. When invoking the executable directly, put `--` before input that starts with a hyphen.
 

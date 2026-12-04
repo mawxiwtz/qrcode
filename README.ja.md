@@ -51,9 +51,13 @@ console.log(renderText(symbol));
     import { encode } from './dist/esm/core.js';
     import { renderSvg } from './dist/esm/render/svg.js';
 
-    const symbol = encode({ kind: 'text', value: 'https://example.com/' }, { symbology: 'qr-model2' });
+    const symbol = encode(
+        { kind: 'text', value: 'https://example.com/' },
+        { symbology: 'qr-model2' },
+    );
     const svg = renderSvg(symbol, { width: 240 });
-    document.getElementById('qr-svg').src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    document.getElementById('qr-svg').src =
+        'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 </script>
 ```
 
@@ -61,9 +65,12 @@ console.log(renderText(symbol));
 
 ```html
 <img id="qr-png" alt="https://example.com/ の QR コード" />
-<script src="https://cdn.jsdelivr.net/npm/@moonglow/qrcode@0.1.0/dist/umd/qrcode.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@moonglow/qrcode@0.1.1/dist/umd/qrcode.umd.min.js"></script>
 <script>
-    const symbol = QRCode.encode({ kind: 'text', value: 'https://example.com/' }, { symbology: 'qr-model2' });
+    const symbol = QRCode.encode(
+        { kind: 'text', value: 'https://example.com/' },
+        { symbology: 'qr-model2' },
+    );
     const png = QRCode.renderPng(symbol);
     const image = document.getElementById('qr-png');
     const url = URL.createObjectURL(new Blob([png], { type: 'image/png' }));
