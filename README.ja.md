@@ -74,10 +74,13 @@ console.log(renderText(symbol));
 
 ## コマンドライン
 
+テキスト引数を省略すると、標準入力から EOF まで UTF-8 テキストを読み取ります。末尾の改行や空白もそのままエンコードします。
+
 ビルド後、パッケージのディレクトリで実行できます。
 
 ```sh
 npm run --silent qrcode -- "https://example.com/"
+npm run --silent qrcode -- -f png -o qr.png < payload.txt
 npm run --silent qrcode -- --symbology rmqr --version R13x77 -o qr.txt "https://example.com/"
 npm run --silent qrcode -- --help
 ```

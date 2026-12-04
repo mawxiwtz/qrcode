@@ -29,15 +29,15 @@ def pixel_dimension(value, option):
 
 def parse_args(argv):
     parser = ArgumentParser(prog='qrcode', allow_abbrev=False)
-    parser.add_argument('data', help='one data string')
+    parser.add_argument('data', nargs='?', help='text to encode (default: read UTF-8 from standard input until EOF)')
     parser.add_argument('-o', '--output', metavar='FILE', help='write output to a file')
     parser.add_argument('-f', '--format', default='text', choices=('text', 'png', 'svg'))
     parser.add_argument('-W', '--width', metavar='PX', help='PNG or SVG width')
     parser.add_argument('-H', '--height', metavar='PX', help='PNG or SVG height')
     parser.add_argument('-C', '--compression-level', metavar='0-9', help='PNG compression level')
     parser.add_argument('-t', '--transparent', action='store_true', help='make zero modules transparent')
-    parser.add_argument('--zero-color', help='PNG or SVG color for zero modules')
-    parser.add_argument('--one-color', help='PNG or SVG color for one modules')
+    parser.add_argument('--zero-color', help='PNG or SVG color for modules with value 0')
+    parser.add_argument('--one-color', help='PNG or SVG color for modules with value 1')
     parser.add_argument('-s', '--symbology', default='qr-model2', choices=('qr-model2', 'rmqr'))
     parser.add_argument('--version', metavar='SIZE', help='Model 2 version 1–40 or rMQR size such as R7x43')
     parser.add_argument('-v', action='store_true', help='show text output details on stderr')
@@ -47,6 +47,15 @@ def parse_args(argv):
     parser.add_argument('-i', '--invert', action='store_true', help='swap zero and one, including the margin')
     parser.add_argument('-N', '--no-quiet-zone', action='store_true', help='omit the margin')
     return parser.parse_args(argv)
+
+
+def read_stdin():
+    # The encoder accepts at most 7089 UTF-16 code units, each using at most three UTF-8 bytes.
+    max_bytes = 7089 * 3
+    data = sys.stdin.buffer.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        raise ValueError('Payload exceeds QR code capacity')
+    return data.decode('utf-8')
 
 
 def generate(args):
@@ -70,7 +79,8 @@ def generate(args):
     if args.symbology == 'qr-model2' and version is not None:
         digits = version.lstrip('0')
         version = int(digits) if re.fullmatch(r'[0-9]{1,2}', digits) else 0
-    symbol = encode(args.data, symbology=args.symbology, version=version,
+    data = args.data if args.data is not None else read_stdin()
+    symbol = encode(data, symbology=args.symbology, version=version,
                     error_correction=args.error_correction)
 
     include_quiet_zone = not args.no_quiet_zone
@@ -80,7 +90,7 @@ def generate(args):
         if args.invert:
             zero, one = one, zero
         result = render_text(symbol, zero=zero, one=one, include_quiet_zone=include_quiet_zone)
-        return symbol, (result + '\n').encode('utf-8')
+        return symbol, data, (result + '\n').encode('utf-8')
 
     options = {
         'width': width, 'height': height,
@@ -93,13 +103,13 @@ def generate(args):
         output = render_png(symbol, compression_level=6 if compression is None else int(compression), **options)
     else:
         output = render_svg(symbol, **options).encode('utf-8')
-    return symbol, output
+    return symbol, data, output
 
 
 def main(argv=None):
     try:
         args = parse_args(argv)
-        symbol, output = generate(args)
+        symbol, data, output = generate(args)
         if args.output is None:
             sys.stdout.buffer.write(output)
         else:
@@ -112,7 +122,7 @@ def main(argv=None):
                 f'Symbology: {symbol.symbology}\nStandard: {standard}\n'
                 f'{version_label}: {symbol.version}\nError correction: {symbol.error_correction}\n'
                 f'Width: {symbol.width} modules\nHeight: {symbol.height} modules\n'
-                f'Input bytes (UTF-8): {len(args.data.encode("utf-8"))}',
+                f'Input bytes (UTF-8): {len(data.encode("utf-8"))}',
                 file=sys.stderr,
             )
     except (OSError, ValueError) as error:

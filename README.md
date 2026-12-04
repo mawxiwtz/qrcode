@@ -78,9 +78,12 @@ After building, run the CLI from the package directory.
 
 ```sh
 npm run --silent qrcode -- "https://example.com/"
+npm run --silent qrcode -- -f png -o qr.png < payload.txt
 npm run --silent qrcode -- --symbology rmqr --version R13x77 -o qr.txt "https://example.com/"
 npm run --silent qrcode -- --help
 ```
+
+If you omit the text argument, the CLI reads UTF-8 text from standard input until EOF. It preserves whitespace, including trailing newlines.
 
 | Option                             | Applies to  | Description                                                                                                                                         |
 | ---------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -91,7 +94,7 @@ npm run --silent qrcode -- --help
 | `-e`, `--error-correction <level>` | All formats | Error correction level. The default is `M`. Model 2 supports `L`, `M`, `Q`, and `H`. rMQR supports `M` and `H`.                                     |
 | `-i`, `--invert`                   | All formats | Swap light and dark modules, including the quiet zone. For images, colors are applied to the inverted values.                                       |
 | `-N`, `--no-quiet-zone`            | All formats | Omit the quiet zone. Image sizing uses the dimensions of the symbol itself.                                                                         |
-| `-v`                               | Text        | Write the format, standard, version or symbol size, error correction level, width, height, and UTF-8 input byte count in English to standard error. |
+| `-v`                               | Text        | Write the symbology, standard, version or symbol size, error correction level, width, height, and UTF-8 input byte count in English to standard error. |
 | `--zero <string>`                  | Text        | String for light modules. The default is two ASCII spaces.                                                                                          |
 | `--one <string>`                   | Text        | String for dark modules. The default is `@@`.                                                                                                       |
 | `-W`, `--width <px>`               | PNG and SVG | Image width in pixels.                                                                                                                              |

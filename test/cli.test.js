@@ -33,10 +33,24 @@ test('CLI redirects output to the requested file and reports invalid requests on
         assert.equal(overflow.stdout, '');
         assert.match(overflow.stderr, /does not fit/);
         assert.equal(readFileSync(file, 'utf8'), run('日本語').stdout);
-        assert.equal(run().status, 1);
+        assert.equal(run('one', 'two').status, 1);
         assert.match(run('--help').stdout, /Usage: qrcode/);
     } finally {
         rmSync(directory, { recursive: true, force: true });
+    }
+});
+
+test('CLI reads UTF-8 from stdin when the text argument is omitted', () => {
+    const input = '\uFEFF日本語\0 \r\n';
+    const result = spawnSync(process.execPath, [cli, '-v'], { input, encoding: 'utf8' });
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, renderText(encode({ kind: 'text', value: input })) + '\n');
+    assert.match(result.stderr, new RegExp(`Input bytes \\(UTF-8\\): ${Buffer.byteLength(input)}`));
+
+    for (const invalid of [Buffer.from([0xff]), Buffer.alloc(7089 * 3 + 1, 48)]) {
+        const failure = spawnSync(process.execPath, [cli], { input: invalid, encoding: 'utf8' });
+        assert.equal(failure.status, 1);
+        assert.equal(failure.stdout, '');
     }
 });
 

@@ -17,15 +17,30 @@ function pixelDimension(value, option) {
     return dimension;
 }
 
-const usage = `Usage: qrcode [options] <data string>
+async function readStdin() {
+    // The encoder accepts at most 7089 UTF-16 code units, each using at most three UTF-8 bytes.
+    const maxBytes = 7089 * 3;
+    const chunks = [];
+    let length = 0;
+    for await (const chunk of process.stdin) {
+        length += chunk.length;
+        if (length > maxBytes) throw new Error('Payload exceeds QR code capacity');
+        chunks.push(chunk);
+    }
+    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(Buffer.concat(chunks, length));
+}
+
+const usage = `Usage: qrcode [options] [data string]
+  If no data string is given, read UTF-8 text from standard input until EOF.
+
   -o, --output <file>      Write output to a file
   -f, --format <format>    text (default), png, or svg
   -W, --width <px>         PNG or SVG width in pixels
   -H, --height <px>        PNG or SVG height in pixels
   -C, --compression-level <0-9>  PNG compression level (0 stores data as-is)
   -t, --transparent       Make zero modules transparent in PNG or SVG
-      --zero-color <color>   PNG or SVG color for zero modules (default #fff)
-      --one-color <color>    PNG or SVG color for one modules (default #000)
+      --zero-color <color>   PNG or SVG color for modules with value 0 (default #fff)
+      --one-color <color>    PNG or SVG color for modules with value 1 (default #000)
   -s, --symbology <name>   qr-model2 (default) or rmqr
       --version <size>     1–40 for Model 2 or a size such as R7x43 for rMQR
   -v                       Show text output details on stderr
@@ -68,7 +83,7 @@ try {
     if (values.help) {
         process.stdout.write(usage);
     } else {
-        if (positionals.length !== 1) throw new Error('Expected one data string. Quote strings containing spaces.');
+        if (positionals.length > 1) throw new Error('Expected at most one data string. Quote strings containing spaces.');
         const { symbology, version, format, zero, one, invert, transparent } = values;
         if (format !== 'text' && format !== 'png' && format !== 'svg') {
             throw new Error('Expected text, png, or svg for --format');
@@ -94,7 +109,7 @@ try {
         if (!isText && (zero !== undefined || one !== undefined)) {
             throw new Error('--zero and --one require text output');
         }
-        const [data] = positionals;
+        const data = positionals[0] ?? (await readStdin());
         const symbol = encode(
             { kind: 'text', value: data },
             {

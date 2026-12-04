@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "qrcode",
   "version": "0.1.0",
-  "description": "Generate QR Code Model 2 and rMQR images from text with a bundled Python script.",
+  "description": "Generate QR Code Model 2 and rMQR images from text.",
   "extensions": {
     "com.openai": {
       "requires_local_executor": false,
@@ -13,7 +13,7 @@
         "category": "Productivity",
         "logo": "./assets/icon.svg",
         "composerIcon": "./assets/icon.svg",
-        "defaultPrompt": "「https://example.com/」をQRコードにして"
+        "defaultPrompt": "Generate a QR code for 'https://example.com/'."
       }
     }
   }
