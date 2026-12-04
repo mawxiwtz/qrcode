@@ -30,6 +30,7 @@ def pixel_dimension(value, option):
 def parse_args(argv):
     parser = ArgumentParser(prog='qrcode', allow_abbrev=False)
     parser.add_argument('data', nargs='?', help='text to encode (default: read UTF-8 from standard input until EOF)')
+    parser.add_argument('--binary', action='store_true', help='read raw bytes from standard input')
     parser.add_argument('-o', '--output', metavar='FILE', help='write output to a file')
     parser.add_argument('-f', '--format', default='text', choices=('text', 'png', 'svg'))
     parser.add_argument('-W', '--width', metavar='PX', help='PNG or SVG width')
@@ -46,16 +47,19 @@ def parse_args(argv):
     parser.add_argument('--one', help='text for a dark module')
     parser.add_argument('-i', '--invert', action='store_true', help='swap zero and one, including the margin')
     parser.add_argument('-N', '--no-quiet-zone', action='store_true', help='omit the margin')
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.binary and args.data is not None:
+        parser.error('--binary requires standard input and cannot be used with a data argument')
+    return args
 
 
-def read_stdin():
-    # The encoder accepts at most 7089 UTF-16 code units, each using at most three UTF-8 bytes.
-    max_bytes = 7089 * 3
+def read_stdin(binary):
+    # Model 2 can store up to 2953 raw bytes or 7089 text code units (up to three UTF-8 bytes each).
+    max_bytes = 2953 if binary else 7089 * 3
     data = sys.stdin.buffer.read(max_bytes + 1)
     if len(data) > max_bytes:
         raise ValueError('Payload exceeds QR code capacity')
-    return data.decode('utf-8')
+    return data if binary else data.decode('utf-8')
 
 
 def generate(args):
@@ -79,7 +83,7 @@ def generate(args):
     if args.symbology == 'qr-model2' and version is not None:
         digits = version.lstrip('0')
         version = int(digits) if re.fullmatch(r'[0-9]{1,2}', digits) else 0
-    data = args.data if args.data is not None else read_stdin()
+    data = args.data if args.data is not None else read_stdin(args.binary)
     symbol = encode(data, symbology=args.symbology, version=version,
                     error_correction=args.error_correction)
 
@@ -118,11 +122,13 @@ def main(argv=None):
             rectangular = symbol.symbology == 'rmqr'
             standard = 'ISO/IEC 23941:2022' if rectangular else 'ISO/IEC 18004:2024'
             version_label = 'Symbol size' if rectangular else 'Version'
+            input_label = 'Input bytes' if args.binary else 'Input bytes (UTF-8)'
+            byte_count = len(data) if args.binary else len(data.encode('utf-8'))
             print(
                 f'Symbology: {symbol.symbology}\nStandard: {standard}\n'
                 f'{version_label}: {symbol.version}\nError correction: {symbol.error_correction}\n'
                 f'Width: {symbol.width} modules\nHeight: {symbol.height} modules\n'
-                f'Input bytes (UTF-8): {len(data.encode("utf-8"))}',
+                f'{input_label}: {byte_count}',
                 file=sys.stderr,
             )
     except (OSError, ValueError) as error:

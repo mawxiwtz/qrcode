@@ -61,7 +61,7 @@ test('PNG handles an inverted margin, defaults, and multiple DEFLATE blocks', ()
     assert.deepEqual(inverted.rows, ['11111', '11001', '10101', '11111']);
     const oneTransparent = decodePng(renderPng(matrix, { scale: 1, oneColor: 'transparent' }));
     assert.deepEqual([...oneTransparent.chunks.get('tRNS')], [255, 0]);
-    const large = decodePng(renderPng(encode({ kind: 'text', value: 'A' }, { version: 40 })));
+    const large = decodePng(renderPng(encode('A', { version: 40 })));
     assert.equal(large.width, (177 + 8) * 8);
     assert.ok(!large.chunks.has('tRNS'));
     assert.deepEqual([...large.chunks.get('PLTE')], [255, 255, 255, 0, 0, 0]);
@@ -94,7 +94,7 @@ test('image renderers validate color syntax', () => {
 });
 
 test('compressed PNG preserves palette, transparency, and unfiltered scanlines', async () => {
-    const symbol = encode({ kind: 'text', value: '日本' }, { version: 10 });
+    const symbol = encode('日本', { version: 10 });
     const options = { zeroColor: 'transparent', oneColor: '#6af8', invert: true };
     const stored = renderPng(symbol, options);
     const compressed = await renderPngAsync(symbol, options);

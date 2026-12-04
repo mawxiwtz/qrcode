@@ -83,7 +83,8 @@ try {
     if (values.help) {
         process.stdout.write(usage);
     } else {
-        if (positionals.length > 1) throw new Error('Expected at most one data string. Quote strings containing spaces.');
+        if (positionals.length > 1)
+            throw new Error('Expected at most one data string. Quote strings containing spaces.');
         const { symbology, version, format, zero, one, invert, transparent } = values;
         if (format !== 'text' && format !== 'png' && format !== 'svg') {
             throw new Error('Expected text, png, or svg for --format');
@@ -110,19 +111,12 @@ try {
             throw new Error('--zero and --one require text output');
         }
         const data = positionals[0] ?? (await readStdin());
-        const symbol = encode(
-            { kind: 'text', value: data },
-            {
-                symbology,
-                version:
-                    symbology === 'rmqr' || version === undefined
-                        ? version
-                        : /^\d+$/.test(version)
-                          ? Number(version)
-                          : NaN,
-                errorCorrection: values['error-correction']
-            }
-        );
+        const symbol = encode(data, {
+            symbology,
+            version:
+                symbology === 'rmqr' || version === undefined ? version : /^\d+$/.test(version) ? Number(version) : NaN,
+            errorCorrection: values['error-correction']
+        });
         const includeQuietZone = !values['no-quiet-zone'];
         const imageOptions = { zeroColor, oneColor, transparent, invert, includeQuietZone, width, height };
         let output;

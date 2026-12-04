@@ -4,8 +4,7 @@ import { encode as encodeFromRoot, QrEncodeError as ErrorFromRoot } from '@moong
 import { encode, QrEncodeError } from '@moonglow/qrcode/core';
 import { renderText } from '@moonglow/qrcode/render/text';
 
-const text = (value) => ({ kind: 'text', value });
-const bytes = (length) => ({ kind: 'bytes', value: new Uint8Array(length) });
+const bytes = (length) => new Uint8Array(length);
 
 function assertMatrix(symbol, dump) {
     // Reference vectors from Zint's hexadecimal module dump.
@@ -26,7 +25,7 @@ function assertMatrix(symbol, dump) {
 
 test('Model 2 matches an independent reference matrix', () => {
     assertMatrix(
-        encode(text('HELLO'), { version: 1, errorCorrection: 'M' }),
+        encode('HELLO', { version: 1, errorCorrection: 'M' }),
         `
 FE 5B F8
 82 8A 08
@@ -55,7 +54,7 @@ FE D7 28
 
 test('rMQR matches reference matrices for alphanumeric and UTF-8 ECI data', () => {
     assertMatrix(
-        encode(text('HEL'), { symbology: 'rmqr', version: 'R7x43' }),
+        encode('HEL', { symbology: 'rmqr', version: 'R7x43' }),
         `
 FE AA AE AA AA E
 82 51 FB 4C D8 A
@@ -67,7 +66,7 @@ FE AA AE AA AB E
 `
     );
     assertMatrix(
-        encode(text('日本'), {
+        encode('日本', {
             symbology: 'rmqr',
             version: 'R13x43',
             errorCorrection: 'H'
@@ -93,10 +92,10 @@ EA AA AE AA AB E
 test('version selection uses the encoded payload and respects explicit versions', () => {
     assert.equal(encode(bytes(14)).version, 1);
     assert.equal(encode(bytes(15)).version, 2);
-    assert.equal(encode(text('1'.repeat(34))).version, 1);
-    assert.equal(encode(text('日'.repeat(4))).version, 1);
-    assert.equal(encode(text('日'.repeat(5))).version, 2);
-    assert.equal(encode(text('A'), { version: 7 }).width, 45);
+    assert.equal(encode('1'.repeat(34)).version, 1);
+    assert.equal(encode('日'.repeat(4)).version, 1);
+    assert.equal(encode('日'.repeat(5)).version, 2);
+    assert.equal(encode('A', { version: 7 }).width, 45);
     assert.equal(encode(bytes(6), { symbology: 'rmqr' }).version, 'R11x27');
     assert.equal(encode(bytes(1), { symbology: 'rmqr', version: 'R17x139' }).width, 139);
 });
@@ -105,23 +104,23 @@ test('capacity limits and invalid options report stable error codes', () => {
     const capacityError = { name: 'QrEncodeError', code: 'CAPACITY_EXCEEDED' };
     assert.throws(() => encode(bytes(15), { version: 1 }), capacityError);
     assert.throws(() => encode(bytes(6), { symbology: 'rmqr', version: 'R7x43' }), capacityError);
-    assert.equal(encode(text('1'.repeat(7089)), { errorCorrection: 'L' }).version, 40);
-    assert.throws(() => encode(text('1'.repeat(7090)), { errorCorrection: 'L' }), capacityError);
+    assert.equal(encode('1'.repeat(7089), { errorCorrection: 'L' }).version, 40);
+    assert.throws(() => encode('1'.repeat(7090), { errorCorrection: 'L' }), capacityError);
     assert.equal(encode(bytes(2953), { errorCorrection: 'L' }).version, 40);
     assert.throws(() => encode(bytes(2954), { errorCorrection: 'L' }), capacityError);
     assert.equal(encode(bytes(150), { symbology: 'rmqr' }).version, 'R17x139');
     assert.throws(() => encode(bytes(151), { symbology: 'rmqr' }), capacityError);
-    assert.throws(() => encode(text('A'), { version: 1.5 }), { code: 'INVALID_OPTIONS' });
-    assert.throws(() => encode(text('A'), { symbology: 'rmqr', version: 'R7x27' }), { code: 'INVALID_OPTIONS' });
-    assert.throws(() => encode(text('A'), { symbology: 'rmqr', errorCorrection: 'L' }), { code: 'INVALID_OPTIONS' });
-    assert.throws(() => encode(text('\ud800')), { code: 'INVALID_INPUT' });
-    assert.throws(() => encode({ kind: 'bytes', value: new Uint16Array(1) }), { code: 'INVALID_INPUT' });
+    assert.throws(() => encode('A', { version: 1.5 }), { code: 'INVALID_OPTIONS' });
+    assert.throws(() => encode('A', { symbology: 'rmqr', version: 'R7x27' }), { code: 'INVALID_OPTIONS' });
+    assert.throws(() => encode('A', { symbology: 'rmqr', errorCorrection: 'L' }), { code: 'INVALID_OPTIONS' });
+    assert.throws(() => encode('\ud800'), { code: 'INVALID_INPUT' });
+    assert.throws(() => encode(new Uint16Array(1)), { code: 'INVALID_INPUT' });
 });
 
 test('all supported versions and correction levels produce a binary matrix', () => {
     for (let version = 1; version <= 40; version++) {
         for (const errorCorrection of ['L', 'M', 'Q', 'H']) {
-            const symbol = encode(text('1'), { version, errorCorrection });
+            const symbol = encode('1', { version, errorCorrection });
             assert.equal(symbol.width, version * 4 + 17);
             assert.equal(symbol.height, symbol.width);
             assert.equal(symbol.modules.length, symbol.width * symbol.height);
@@ -132,7 +131,7 @@ test('all supported versions and correction levels produce a binary matrix', () 
         const widths = height === 11 || height === 13 ? [27, 43, 59, 77, 99, 139] : [43, 59, 77, 99, 139];
         for (const width of widths) {
             for (const errorCorrection of ['M', 'H']) {
-                const symbol = encode(text('1'), {
+                const symbol = encode('1', {
                     symbology: 'rmqr',
                     version: `R${height}x${width}`,
                     errorCorrection

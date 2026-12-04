@@ -18,9 +18,6 @@ export type ErrorCorrection = 'L' | 'M' | 'Q' | 'H';
 export type RmqrErrorCorrection = 'M' | 'H';
 export type RmqrVersion = `R${7 | 9 | 11 | 13 | 15 | 17}x${43 | 59 | 77 | 99 | 139}` | 'R11x27' | 'R13x27';
 
-export type QrInput =
-    { readonly kind: 'text'; readonly value: string } | { readonly kind: 'bytes'; readonly value: Uint8Array };
-
 export type EncodeOptions =
     | { readonly symbology?: 'qr-model2'; readonly version?: number; readonly errorCorrection?: ErrorCorrection }
     | { readonly symbology: 'rmqr'; readonly version?: RmqrVersion; readonly errorCorrection?: RmqrErrorCorrection };
@@ -59,18 +56,14 @@ type Payload =
 
 const alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
 
-function prepareInput(input: QrInput): Payload {
-    if (
-        input?.kind === 'bytes' &&
-        ArrayBuffer.isView(input.value) &&
-        Object.prototype.toString.call(input.value) === '[object Uint8Array]'
-    ) {
-        return { mode: 'byte', data: input.value, utf8: false };
+function prepareInput(input: string | Uint8Array): Payload {
+    if (ArrayBuffer.isView(input) && Object.prototype.toString.call(input) === '[object Uint8Array]') {
+        return { mode: 'byte', data: input, utf8: false };
     }
-    if (input?.kind !== 'text' || typeof input.value !== 'string') {
+    if (typeof input !== 'string') {
         throw new QrEncodeError('INVALID_INPUT', 'Expected a text string or Uint8Array payload');
     }
-    const text = input.value;
+    const text = input;
     if (text.length > 7089) throw new QrEncodeError('CAPACITY_EXCEEDED', 'Payload exceeds QR code capacity');
 
     if (text.length > 0 && !/[^0-9]/.test(text)) {
@@ -134,7 +127,7 @@ const rmqrByArea = rmqrVersions
     );
 const qrBySize = Array.from({ length: 40 }, (_value, index) => index);
 
-export function encode(input: QrInput, options: EncodeOptions = {}): QrSymbol {
+export function encode(input: string | Uint8Array, options: EncodeOptions = {}): QrSymbol {
     const { symbology = 'qr-model2', version, errorCorrection = 'M' } = options;
     if (symbology !== 'qr-model2' && symbology !== 'rmqr') {
         throw new QrEncodeError('INVALID_OPTIONS', 'Unsupported QR symbology');

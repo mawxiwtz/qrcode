@@ -1,13 +1,16 @@
 {
   "name": "@moonglow/qrcode",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "license": "MIT",
   "type": "module",
   "description": "A TypeScript package for generating QR Code",
   "keywords": [
     "qrcode"
   ],
-  "repository": "mawxiwtz/qrcode",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mawxiwtz/qrcode.git"
+  },
   "main": "./dist/esm/core.js",
   "types": "./dist/esm/core.d.ts",
   "exports": {
@@ -54,7 +57,7 @@
     "node": ">=22"
   },
   "bin": {
-    "qrcode": "./bin/qrcode.js"
+    "qrcode": "bin/qrcode.js"
   },
   "imports": {
     "#png-encoding": "./dist/esm/render/png-encoding.js"

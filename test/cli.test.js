@@ -13,7 +13,7 @@ const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding:
 
 test('CLI writes the rendered symbol to stdout', () => {
     const result = run('--symbology', 'rmqr', '--version', 'R7x43', '--zero=0', '--one=1', '--no-quiet-zone', 'ABC');
-    const symbol = encode({ kind: 'text', value: 'ABC' }, { symbology: 'rmqr', version: 'R7x43' });
+    const symbol = encode('ABC', { symbology: 'rmqr', version: 'R7x43' });
     assert.equal(result.status, 0);
     assert.equal(result.stderr, '');
     assert.equal(result.stdout, renderText(symbol, { zero: '0', one: '1', includeQuietZone: false }) + '\n');
@@ -44,7 +44,7 @@ test('CLI reads UTF-8 from stdin when the text argument is omitted', () => {
     const input = '\uFEFF日本語\0 \r\n';
     const result = spawnSync(process.execPath, [cli, '-v'], { input, encoding: 'utf8' });
     assert.equal(result.status, 0);
-    assert.equal(result.stdout, renderText(encode({ kind: 'text', value: input })) + '\n');
+    assert.equal(result.stdout, renderText(encode(input)) + '\n');
     assert.match(result.stderr, new RegExp(`Input bytes \\(UTF-8\\): ${Buffer.byteLength(input)}`));
 
     for (const invalid of [Buffer.from([0xff]), Buffer.alloc(7089 * 3 + 1, 48)]) {
@@ -55,7 +55,7 @@ test('CLI reads UTF-8 from stdin when the text argument is omitted', () => {
 });
 
 test('CLI inverts both the symbol and its margin with either flag', () => {
-    const symbol = encode({ kind: 'text', value: 'ABC' });
+    const symbol = encode('ABC');
     const defaultInverted = run('-i', 'ABC');
     assert.equal(defaultInverted.status, 0);
     assert.equal(defaultInverted.stdout, renderText(symbol, { zero: '@@', one: '  ' }) + '\n');

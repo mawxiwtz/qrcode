@@ -27,7 +27,7 @@ import { writeFile } from 'node:fs/promises';
 import { encode } from '@moonglow/qrcode/core';
 import { renderPng } from '@moonglow/qrcode/render/png';
 
-const symbol = encode({ kind: 'text', value: 'https://example.com/' }, { symbology: 'qr-model2' });
+const symbol = encode('https://example.com/', { symbology: 'qr-model2' });
 await writeFile('qr.png', renderPng(symbol));
 ```
 
@@ -37,7 +37,7 @@ await writeFile('qr.png', renderPng(symbol));
 import { encode } from '@moonglow/qrcode/core';
 import { renderText } from '@moonglow/qrcode/render/text';
 
-const symbol = encode({ kind: 'text', value: 'https://example.com/' }, { symbology: 'qr-model2' });
+const symbol = encode('https://example.com/', { symbology: 'qr-model2' });
 console.log(renderText(symbol));
 ```
 
@@ -51,13 +51,9 @@ After building, serve the following HTML file and the contents of `dist/esm/` ov
     import { encode } from './dist/esm/core.js';
     import { renderSvg } from './dist/esm/render/svg.js';
 
-    const symbol = encode(
-        { kind: 'text', value: 'https://example.com/' },
-        { symbology: 'qr-model2' },
-    );
+    const symbol = encode('https://example.com/', { symbology: 'qr-model2' });
     const svg = renderSvg(symbol, { width: 240 });
-    document.getElementById('qr-svg').src =
-        'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    document.getElementById('qr-svg').src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 </script>
 ```
 
@@ -65,12 +61,9 @@ After building, serve the following HTML file and the contents of `dist/esm/` ov
 
 ```html
 <img id="qr-png" alt="QR code for https://example.com/" />
-<script src="https://cdn.jsdelivr.net/npm/@moonglow/qrcode@0.1.1/dist/umd/qrcode.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@moonglow/qrcode@0.1.2/dist/umd/qrcode.umd.min.js"></script>
 <script>
-    const symbol = QRCode.encode(
-        { kind: 'text', value: 'https://example.com/' },
-        { symbology: 'qr-model2' },
-    );
+    const symbol = QRCode.encode('https://example.com/', { symbology: 'qr-model2' });
     const png = QRCode.renderPng(symbol);
     const image = document.getElementById('qr-png');
     const url = URL.createObjectURL(new Blob([png], { type: 'image/png' }));
@@ -114,17 +107,25 @@ If you omit the text argument, the CLI reads UTF-8 text from standard input unti
 
 When redirecting standard output, use `--silent` to suppress npm's script banner. If the package is installed locally, you can also run `npx qrcode -- "https://example.com/"`. When invoking the executable directly, put `--` before input that starts with a hyphen.
 
+The bundled Python CLI accepts raw bytes from standard input with `--binary`. Omit the positional text argument.
+
+```sh
+python3 -B chatgpt/plugin/skills/generate-qr/scripts/qrcode.py --binary -f png -o qr.png < payload.bin
+```
+
 ## Encoding options
 
-| Item                       | Defaults and behavior                                                                                                                                                                                                                                                                                                       |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `symbology`                | The default is `qr-model2`. Use `rmqr` to generate a rectangular symbol.                                                                                                                                                                                                                                                    |
-| `version`                  | Use an integer from `1` to `40` for Model 2 or a standard size name such as `R13x77` (height × width) for rMQR. If omitted, the encoder chooses the smallest Model 2 version or the smallest rMQR area that fits the data. It breaks rMQR area ties by choosing the narrower symbol. An explicitly specified size is fixed. |
-| `errorCorrection`          | The default is `M`. Model 2 supports `L`, `M`, `Q`, and `H`. rMQR supports `M` and `H`.                                                                                                                                                                                                                                     |
-| Input with `kind: 'text'`  | Encodes the entire string in numeric, QR alphanumeric, or byte mode. Non-ASCII strings use UTF-8 byte mode with ECI 26.                                                                                                                                                                                                     |
-| Input with `kind: 'bytes'` | Stores the bytes of the `Uint8Array` as supplied.                                                                                                                                                                                                                                                                           |
-| `QrEncodeError`            | `CAPACITY_EXCEEDED` indicates that the data does not fit. `INVALID_INPUT` and `INVALID_OPTIONS` indicate invalid input and invalid options, respectively.                                                                                                                                                                   |
-| Supported modes            | Each input uses a single data mode. Kanji mode, automatic mode mixing, FNC1, and Structured Append are outside the supported scope.                                                                                                                                                                                         |
+`encode(input: string | Uint8Array, options: EncodeOptions = {})` selects the input mode from the value type. You can omit `options` to use the defaults.
+
+| Item                     | Defaults and behavior                                                                                                                                                                                                                                                                                                       |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `symbology`              | The default is `qr-model2`. Use `rmqr` to generate a rectangular symbol.                                                                                                                                                                                                                                                    |
+| `version`                | Use an integer from `1` to `40` for Model 2 or a standard size name such as `R13x77` (height × width) for rMQR. If omitted, the encoder chooses the smallest Model 2 version or the smallest rMQR area that fits the data. It breaks rMQR area ties by choosing the narrower symbol. An explicitly specified size is fixed. |
+| `errorCorrection`        | The default is `M`. Model 2 supports `L`, `M`, `Q`, and `H`. rMQR supports `M` and `H`.                                                                                                                                                                                                                                     |
+| Text (`string`)          | Encodes the entire string in numeric, QR alphanumeric, or byte mode. Non-ASCII strings use UTF-8 byte mode with ECI 26.                                                                                                                                                                                                     |
+| Raw bytes (`Uint8Array`) | Stores the bytes of the `Uint8Array` as supplied.                                                                                                                                                                                                                                                                           |
+| `QrEncodeError`          | `CAPACITY_EXCEEDED` indicates that the data does not fit. `INVALID_INPUT` and `INVALID_OPTIONS` indicate invalid input and invalid options, respectively.                                                                                                                                                                   |
+| Supported modes          | Each input uses a single data mode. Kanji mode, automatic mode mixing, FNC1, and Structured Append are outside the supported scope.                                                                                                                                                                                         |
 
 ## Module matrix and renderers
 

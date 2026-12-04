@@ -13,7 +13,7 @@ test('UMD exposes the browser global and produces the same output as ESM', async
     const browser = { Blob, CompressionStream, Response, TextEncoder };
     runInNewContext(bundle, browser);
     const qr = browser.QRCode;
-    const input = { kind: 'text', value: '日本語' };
+    const input = '日本語';
     for (const options of [{}, { symbology: 'rmqr', version: 'R13x77' }]) {
         const expected = encode(input, options);
         const actual = qr.encode(input, options);
@@ -23,6 +23,15 @@ test('UMD exposes the browser global and produces the same output as ESM', async
         assert.deepEqual(Uint8Array.from(qr.renderPng(actual)), renderPng(expected));
         assert.deepEqual(Uint8Array.from(await qr.renderPngAsync(actual)), await renderPngAsync(expected));
     }
+});
+
+test('UMD accepts Uint8Array input created outside its execution context', () => {
+    const browser = {};
+    runInNewContext(bundle, browser);
+    const input = new Uint8Array([0, 49, 255, 10]);
+    const expected = encode(input);
+    const actual = browser.QRCode.encode(input);
+    assert.deepEqual(Array.from(actual.modules), Array.from(expected.modules));
 });
 
 test('UMD registers its exports with an AMD loader', () => {

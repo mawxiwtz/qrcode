@@ -27,7 +27,7 @@ import { writeFile } from 'node:fs/promises';
 import { encode } from '@moonglow/qrcode/core';
 import { renderPng } from '@moonglow/qrcode/render/png';
 
-const symbol = encode({ kind: 'text', value: 'https://example.com/' }, { symbology: 'qr-model2' });
+const symbol = encode('https://example.com/', { symbology: 'qr-model2' });
 await writeFile('qr.png', renderPng(symbol));
 ```
 
@@ -37,7 +37,7 @@ await writeFile('qr.png', renderPng(symbol));
 import { encode } from '@moonglow/qrcode/core';
 import { renderText } from '@moonglow/qrcode/render/text';
 
-const symbol = encode({ kind: 'text', value: 'https://example.com/' }, { symbology: 'qr-model2' });
+const symbol = encode('https://example.com/', { symbology: 'qr-model2' });
 console.log(renderText(symbol));
 ```
 
@@ -51,13 +51,9 @@ console.log(renderText(symbol));
     import { encode } from './dist/esm/core.js';
     import { renderSvg } from './dist/esm/render/svg.js';
 
-    const symbol = encode(
-        { kind: 'text', value: 'https://example.com/' },
-        { symbology: 'qr-model2' },
-    );
+    const symbol = encode('https://example.com/', { symbology: 'qr-model2' });
     const svg = renderSvg(symbol, { width: 240 });
-    document.getElementById('qr-svg').src =
-        'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    document.getElementById('qr-svg').src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 </script>
 ```
 
@@ -65,12 +61,9 @@ console.log(renderText(symbol));
 
 ```html
 <img id="qr-png" alt="https://example.com/ の QR コード" />
-<script src="https://cdn.jsdelivr.net/npm/@moonglow/qrcode@0.1.1/dist/umd/qrcode.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@moonglow/qrcode@0.1.2/dist/umd/qrcode.umd.min.js"></script>
 <script>
-    const symbol = QRCode.encode(
-        { kind: 'text', value: 'https://example.com/' },
-        { symbology: 'qr-model2' },
-    );
+    const symbol = QRCode.encode('https://example.com/', { symbology: 'qr-model2' });
     const png = QRCode.renderPng(symbol);
     const image = document.getElementById('qr-png');
     const url = URL.createObjectURL(new Blob([png], { type: 'image/png' }));
@@ -114,17 +107,25 @@ npm run --silent qrcode -- --help
 
 標準出力をリダイレクトするときは、npm のスクリプト名表示を抑えるために `--silent` を付けます。このパッケージをローカルにインストールした環境では `npx qrcode -- "https://example.com/"` でも実行できます。実行ファイルを直接呼び出す場合、ハイフンで始まるデータの前には `--` を付けてください。
 
+同梱の Python CLI では、`--binary` で標準入力から生バイトを読み取れます。位置引数の文字列は省略します。
+
+```sh
+python3 -B chatgpt/plugin/skills/generate-qr/scripts/qrcode.py --binary -f png -o qr.png < payload.bin
+```
+
 ## 符号化オプション
 
-| 項目                   | 既定値・動作                                                                                                                                                                                                                                                 |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `symbology`            | 既定は `qr-model2`。長方形を生成するには `rmqr` を指定します。                                                                                                                                                                                               |
-| `version`              | モデル2は `1`〜`40` の整数、rMQR は `R13x77` などの規格上のサイズ名（高さ×幅）を指定します。省略時はデータが収まる最小バージョン（モデル2）または最小面積のサイズ（rMQR）を選びます。rMQR で面積が同じ場合は幅の狭い方を選びます。指定したサイズは固定です。 |
-| `errorCorrection`      | 既定は `M`。モデル2は `L`、`M`、`Q`、`H`、rMQR は `M`、`H` に対応します。                                                                                                                                                                                    |
-| 入力の `kind: 'text'`  | 文字列全体を数字、QR 英数字、バイトのいずれかのモードで格納します。非 ASCII 文字列は ECI 26 を付け、UTF-8 のバイトモードで格納します。                                                                                                                       |
-| 入力の `kind: 'bytes'` | `Uint8Array` のバイト列をそのまま格納します。                                                                                                                                                                                                                |
-| `QrEncodeError`        | データが収まらない場合は `CAPACITY_EXCEEDED`、不正な入力は `INVALID_INPUT`、不正なオプションは `INVALID_OPTIONS` です。                                                                                                                                      |
-| モードの範囲           | 入力ごとに一つのデータモードを使います。漢字モード、自動混在、FNC1、構造的連接は対象外です。                                                                                                                                                                 |
+`encode(input: string | Uint8Array, options: EncodeOptions = {})` は入力値の型から扱いを判定します。`options` を省略すると既定値を使います。
+
+| 項目                     | 既定値・動作                                                                                                                                                                                                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `symbology`              | 既定は `qr-model2`。長方形を生成するには `rmqr` を指定します。                                                                                                                                                                                               |
+| `version`                | モデル2は `1`〜`40` の整数、rMQR は `R13x77` などの規格上のサイズ名（高さ×幅）を指定します。省略時はデータが収まる最小バージョン（モデル2）または最小面積のサイズ（rMQR）を選びます。rMQR で面積が同じ場合は幅の狭い方を選びます。指定したサイズは固定です。 |
+| `errorCorrection`        | 既定は `M`。モデル2は `L`、`M`、`Q`、`H`、rMQR は `M`、`H` に対応します。                                                                                                                                                                                    |
+| テキスト（`string`）     | 文字列全体を数字、QR 英数字、バイトのいずれかのモードで格納します。非 ASCII 文字列は ECI 26 を付け、UTF-8 のバイトモードで格納します。                                                                                                                       |
+| 生バイト（`Uint8Array`） | `Uint8Array` のバイト列をそのまま格納します。                                                                                                                                                                                                                |
+| `QrEncodeError`          | データが収まらない場合は `CAPACITY_EXCEEDED`、不正な入力は `INVALID_INPUT`、不正なオプションは `INVALID_OPTIONS` です。                                                                                                                                      |
+| モードの範囲             | 入力ごとに一つのデータモードを使います。漢字モード、自動混在、FNC1、構造的連接は対象外です。                                                                                                                                                                 |
 
 ## モジュール行列と表示部
 
